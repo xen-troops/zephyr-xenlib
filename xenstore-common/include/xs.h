@@ -26,7 +26,8 @@ extern "C" {
  *
  * Timeout values limit implementation blocking waits. They are not a strict
  * wall-clock limit for the whole API call and do not cover user watch
- * callbacks.
+ * callbacks. If the request ring fills after the wired client has started
+ * writing a request, the client may wait beyond the timeout to finish it.
  *
  * @param[in]     tout       Default timeout for blocking waits.
  */
@@ -34,6 +35,9 @@ void xs_set_default_timeout(xenlib_osal_timeout_t tout);
 
 /**
  * @brief Initialize the XenStore API implementation.
+ *
+ * Repeated calls return 0 while the initialized client remains ready. A fatal
+ * setup or runtime transport failure is terminal; later calls return -EIO.
  *
  * @retval 0 on success.
  * @retval -errno on failure.
@@ -57,7 +61,7 @@ int xs_init(void);
  * @param[in]     tout       Maximum time for implementation blocking waits.
  *
  * @return Value length in bytes on success, even when @p buf is too small.
- * @retval -errno on failure.
+ * @retval -errno on failure. The output buffer may contain partial data.
  */
 ssize_t xs_read_timeout(const char *path, char *buf, size_t len, uint32_t tx_id,
 			xenlib_osal_timeout_t tout);
@@ -76,7 +80,7 @@ ssize_t xs_read_timeout(const char *path, char *buf, size_t len, uint32_t tx_id,
  * @param[in]     tx_id      Transaction identifier, or XS_TRANSACTION_NONE.
  *
  * @return Value length in bytes on success, even when @p buf is too small.
- * @retval -errno on failure.
+ * @retval -errno on failure. The output buffer may contain partial data.
  */
 ssize_t xs_read(const char *path, char *buf, size_t len, uint32_t tx_id);
 
@@ -148,7 +152,7 @@ int xs_rm(const char *path, uint32_t tx_id);
  *
  * @return Directory stream length in bytes on success, even when @p buf is too
  *         small.
- * @retval -errno on failure.
+ * @retval -errno on failure. The output buffer may contain partial data.
  */
 ssize_t xs_directory_timeout(const char *path, char *buf, size_t len, uint32_t tx_id,
 			     xenlib_osal_timeout_t tout);
@@ -169,7 +173,7 @@ ssize_t xs_directory_timeout(const char *path, char *buf, size_t len, uint32_t t
  *
  * @return Directory stream length in bytes on success, even when @p buf is too
  *         small.
- * @retval -errno on failure.
+ * @retval -errno on failure. The output buffer may contain partial data.
  */
 ssize_t xs_directory(const char *path, char *buf, size_t len, uint32_t tx_id);
 
@@ -191,7 +195,7 @@ ssize_t xs_directory(const char *path, char *buf, size_t len, uint32_t tx_id);
  *
  * @return Total number of permission entries on success, even when @p perms is
  *         too small.
- * @retval -errno on failure.
+ * @retval -errno on failure. The output array may contain partial results.
  */
 ssize_t xs_get_permissions_timeout(const char *path, struct xs_perm_entry *perms,
 				   size_t perms_num, uint32_t tx_id, xenlib_osal_timeout_t tout);
@@ -212,7 +216,7 @@ ssize_t xs_get_permissions_timeout(const char *path, struct xs_perm_entry *perms
  *
  * @return Total number of permission entries on success, even when @p perms is
  *         too small.
- * @retval -errno on failure.
+ * @retval -errno on failure. The output array may contain partial results.
  */
 ssize_t xs_get_permissions(const char *path, struct xs_perm_entry *perms, size_t perms_num,
 			   uint32_t tx_id);
