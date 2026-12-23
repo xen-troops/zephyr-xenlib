@@ -1132,7 +1132,23 @@ static int dom0less_init_domain(uint32_t domid, struct xen_domctl_getdomaininfo 
 		goto err_free_stored;
 	}
 
-	notify_evtchn(domain->xenstore.remote_evtchn);
+	/*
+	 * Xen created the ring with connection = XENSTORE_RECONNECT, and the
+	 * guest waits until xenstored marks it XENSTORE_CONNECTED, as Xen's
+	 * xenstored does when init-dom0less introduces the domain. Mark it
+	 * connected, then send an event on the xenstore event channel so the
+	 * guest rereads the ring and starts using xenstore. notify_evtchn()
+	 * takes the local port of the channel, not the guest's port.
+	 */
+	domain->xenstore.domint->connection = XENSTORE_CONNECTED;
+	xenlib_osal_dmem_fence_full();
+	rc = notify_evtchn(domain->xenstore.local_evtchn);
+	if (rc) {
+		XENLIB_OSAL_LOG_ERR("dom0less:domid:%u notify Xenstore evtchn err (%d)",
+			domid, rc);
+		xs_deinitialize_domain_xenstore(domid);
+		goto err_free_stored;
+	}
 
 	XENLIB_OSAL_LOG_DBG("dom0less:domid:%u attached", domid);
 
