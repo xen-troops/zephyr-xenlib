@@ -1,0 +1,36 @@
+name: Checkpatch
+
+on:
+  pull_request:
+
+permissions:
+  contents: read
+
+env:
+  zephyr_revision: ${{ vars.ZEPHYR_REVISION || 'main' }}
+
+jobs:
+  checkpatch:
+    runs-on: ubuntu-22.04
+    steps:
+      - name: Check out zephyr-xenlib
+        uses: actions/checkout@v4
+        with:
+          path: zephyr-xenlib
+          ref: ${{ github.event.pull_request.head.sha }}
+          fetch-depth: 0
+
+      - name: Check out Zephyr scripts
+        uses: actions/checkout@v4
+        with:
+          repository: zephyrproject-rtos/zephyr
+          ref: ${{ env.zephyr_revision }}
+          path: zephyr
+          sparse-checkout: scripts
+
+      - name: Run checkpatch
+        working-directory: zephyr-xenlib
+        env:
+          BASE_REF: ${{ github.base_ref }}
+        run: |
+          python3 .github/ci/checkpatch.py "origin/${BASE_REF}.."
