@@ -24,7 +24,7 @@
  *
  * @param mutex mutex to initialize
  *
- * @return 0 on success, none-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_mutex_init(xenlib_osal_mutex_t *mutex);
 
@@ -35,7 +35,11 @@ extern int xenlib_osal_mutex_init(xenlib_osal_mutex_t *mutex);
  * @param timeout timeout period for mutex locking or timeout values
  * XENLIB_OSAL_NO_WAIT/XENLIB_OSAL_WAIT_FOREVER
  *
- * @return 0 on success, non-zero error code otherwise
+ * @retval 0 on success.
+ * @retval -EBUSY if XENLIB_OSAL_NO_WAIT was specified and the mutex
+ *         was unavailable.
+ * @retval -EAGAIN if the wait timed out.
+ * @return A negative errno on any other failure.
  */
 extern int xenlib_osal_mutex_lock(xenlib_osal_mutex_t *mutex,
 								  xenlib_osal_timeout_t timeout);
@@ -45,7 +49,7 @@ extern int xenlib_osal_mutex_lock(xenlib_osal_mutex_t *mutex,
  *
  * @param mutex mutex to unlock that was previously locked
  *
- * @return 0 on success, non-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_mutex_unlock(xenlib_osal_mutex_t *mutex);
 

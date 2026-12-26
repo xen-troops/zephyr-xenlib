@@ -151,28 +151,23 @@ static inline size_t min_size(size_t lhs, size_t rhs)
 	return (lhs < rhs) ? lhs : rhs;
 }
 
-static inline int osal_error(int err)
-{
-	return (err < 0) ? err : -EIO;
-}
-
 static int initialize_sync_primitives(struct xenstore_client *xs)
 {
 	int err;
 
 	err = xenlib_osal_mutex_init(&xs->lock);
 	if (err != 0) {
-		return osal_error(err);
+		return err;
 	}
 
 	err = xenlib_osal_mutex_init(&xs->req_mutex);
 	if (err != 0) {
-		return osal_error(err);
+		return err;
 	}
 
 	err = xenlib_osal_semaphore_init(&xs->response_sem, 0, 1);
 	if (err != 0) {
-		return osal_error(err);
+		return err;
 	}
 
 	return 0;
@@ -911,7 +906,7 @@ static void response_worker(void *p1, void *p2, void *p3)
 
 		if (err != 0) {
 			XENLIB_OSAL_LOG_ERR("Failed to wait for response work: %d", err);
-			fail_transport(xs, osal_error(err));
+			fail_transport(xs, err);
 		}
 
 		state = xenlib_osal_atomic_get(&xs->state);
@@ -1235,7 +1230,7 @@ static ssize_t execute_request(struct xenstore_client *xs, enum xsd_sockmsg_type
 	if (err != 0) {
 		XENLIB_OSAL_LOG_ERR("Failed to initialize request semaphore: %d", err);
 
-		return osal_error(err);
+		return err;
 	}
 	deadline = xenlib_osal_timepoint_calc(timeout);
 
