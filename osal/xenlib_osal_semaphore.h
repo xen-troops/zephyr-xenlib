@@ -20,7 +20,7 @@
  * @param init_count initial semaphore count
  * @param max_count maximum permitted semaphore count
  *
- * @return 0 on success, none-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_semaphore_init(xenlib_osal_semaphore_t *sem,
 									  int init_count,
@@ -33,7 +33,11 @@ extern int xenlib_osal_semaphore_init(xenlib_osal_semaphore_t *sem,
  * @param timeout waiting period to take the semaphore or timeout values
  * XENLIB_OSAL_NO_WAIT/XENLIB_OSAL_WAIT_FOREVER
  *
- * @return 0 on success, none-zero error code otherwise
+ * @retval 0 on success.
+ * @retval -EBUSY if XENLIB_OSAL_NO_WAIT was specified and the semaphore
+ *         was unavailable.
+ * @retval -EAGAIN if the wait timed out.
+ * @return A negative errno on any other failure.
  */
 extern int xenlib_osal_semaphore_wait(xenlib_osal_semaphore_t *sem,
 									  xenlib_osal_timeout_t timeout);
@@ -43,7 +47,7 @@ extern int xenlib_osal_semaphore_wait(xenlib_osal_semaphore_t *sem,
  *
  * @param sem semaphore to release
  *
- * @return 0 on success, none-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_semaphore_signal(xenlib_osal_semaphore_t *sem);
 

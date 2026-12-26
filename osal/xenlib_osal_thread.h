@@ -61,7 +61,7 @@ extern xenlib_osal_tid_t xenlib_osal_thread_create(
  * @param thread thread ID whose name shall be set (NULL for current thread)
  * @param name thread name to set
  * 
- * @return 0 on success, non-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_thread_name_set(xenlib_osal_tid_t thread,
 									   const char *name);
@@ -75,7 +75,7 @@ extern int xenlib_osal_thread_name_set(xenlib_osal_tid_t thread,
  * @param timeout wait timeout for thread exit or timeout constant
  * XENLIB_OSAL_WAIT_FOREVER
  * 
- * @return 0 on success, non-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_thread_join(xenlib_osal_thread_t *thread,
 								   xenlib_osal_timeout_t timeout);

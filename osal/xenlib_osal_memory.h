@@ -58,7 +58,7 @@ extern void xenlib_osal_memfree(void *mblock);
  * (XENLIB_OSAL_MEM_CACHE_NC or XENLIB_OSAL_MEM_CACHE_WB) and one access
  * attribute (XENLIB_OSAL_MEM_PERM_RO or XENLIB_OSAL_MEM_PERM_RW).
  *
- * @return 0 on success, non-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_map_phys_memory(void **vaddr, uintptr_t paddr,
 				      size_t size, uint32_t flags);
@@ -77,7 +77,7 @@ extern void xenlib_osal_unmap_phys_memory(void *vaddr, size_t size);
  * @param addr starting address of the memory range
  * @param size size of the memory range in bytes
  *
- * @return 0 on success, non-zero error code otherwise
+ * @return 0 on success, negative errno on failure.
  */
 extern int xenlib_osal_dcache_flush_and_invd_range(void *addr, size_t size);
 
